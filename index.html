@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO TUNING FORK</title>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --panel: #181c22;
+    --border: #2a303c;
+    --accent: #ff3b30;
+    --sub-accent: #00a8ff;
+    --text: #f0f2f5;
+    --muted: #7f8899;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .chassis {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(145deg, #1d222a, #13161b);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .title { font-size: 13px; letter-spacing: 2px; font-weight: 700; color: var(--muted); }
+  .led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #333;
+    transition: 0.2s;
+  }
+  .led.on {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* 液晶ディスプレイ風モニター */
+  .display {
+    background: #080a0c;
+    border: 1px solid #222832;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);
+  }
+  .disp-note {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+    transition: 0.2s;
+  }
+  .disp-note.active { color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.4); }
+  .disp-freq {
+    font-family: monospace;
+    font-size: 14px;
+    color: var(--sub-accent);
+    margin-top: 4px;
+  }
+
+  /* 基準音（音叉）エリア */
+  .fork-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  /* ギターヘッド風 6弦ペグ配列（左:6,5,4 / 右:1,2,3） */
+  .headstock {
+    display: grid;
+    grid-template-columns: 1fr 24px 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .peg-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .neck-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #111, #252a34, #111);
+    border-radius: 6px;
+    border: 1px solid #2a303c;
+  }
+
+  /* ボタンデザイン */
+  .btn {
+    background: linear-gradient(180deg, #262c36, #1b2028);
+    border: 1px solid #353d4b;
+    border-radius: 12px;
+    padding: 14px 10px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: all 0.12s ease;
+  }
+  .btn:active { transform: translateY(2px); }
+  .btn .note { font-size: 20px; font-weight: 800; }
+  .btn .sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: monospace; }
+
+  .btn.active {
+    background: linear-gradient(180deg, #3a1818, #240e0e);
+    border-color: var(--accent);
+    box-shadow: 0 0 18px rgba(255, 59, 48, 0.35), inset 0 0 8px rgba(255, 59, 48, 0.3);
+  }
+  .btn.active .note { color: #ff6b63; }
+  .btn.active .sub { color: #ffaaa5; }
+</style>
+</head>
+<body>
+
+<div class="chassis">
+  <div class="header">
+    <div class="title">REFERENCE TUNER</div>
+    <div class="led" id="led"></div>
+  </div>
+
+  <div class="display">
+    <div class="disp-note" id="dispNote">READY</div>
+    <div class="disp-freq" id="dispFreq">SELECT A STRING OR 440Hz</div>
+  </div>
+
+  <!-- 基準音叉 -->
+  <div class="fork-row">
+    <button class="btn" onclick="playTone(440, 'A4 (440)', this)">
+      <span class="note">A 440Hz</span>
+      <span class="sub">STANDARD</span>
+    </button>
+    <button class="btn" onclick="playTone(442, 'A4 (442)', this)">
+      <span class="note">A 442Hz</span>
+      <span class="sub">CONCERT</span>
+    </button>
+  </div>
+
+  <!-- ギターヘッド配列（左から4,5,6弦 / 右は1,2,3弦） -->
+  <div class="headstock">
+    <div class="peg-col">
+      <button class="btn" onclick="playTone(146.83, '4弦 D3', this)">
+        <span class="note">4D</span>
+        <span class="sub">146.8 Hz</span>
+      </button>
+      <button class="btn" onclick="playTone(110.00, '5弦 A2', this)">
+        <span class="note">5A</span>
+        <span class="sub">110.0 Hz</span>
+      </button>
+      <button class="btn" onclick="playTone(82.41, '6弦 E2', this)">
+        <span class="note">6E</span>
+        <span class="sub">82.4 Hz</span>
+      </button>
+    </div>
+
+    <div class="neck-bar"></div>
+
+    <div class="peg-col">
+      <button class="btn" onclick="playTone(196.00, '3弦 G3', this)">
+        <span class="note">3G</span>
+        <span class="sub">196.0 Hz</span>
+      </button>
+      <button class="btn" onclick="playTone(246.94, '2弦 B3', this)">
+        <span class="note">2B</span>
+        <span class="sub">246.9 Hz</span>
+      </button>
+      <button class="btn" onclick="playTone(329.63, '1弦 E4', this)">
+        <span class="note">1E</span>
+        <span class="sub">329.6 Hz</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let ctx, masterGain, osc1, osc2, activeBtn = null;
+
+  function stopTone() {
+    if (masterGain && ctx) {
+      // 0.08秒かけて滑らかにフェードアウト（ブツッというノイズ防止）
+      masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+      const oldOsc1 = osc1, oldOsc2 = osc2;
+      setTimeout(() => {
+        try { oldOsc1.stop(); oldOsc1.disconnect(); } catch(e){}
+        try { oldOsc2.stop(); oldOsc2.disconnect(); } catch(e){}
+      }, 100);
+    }
+    osc1 = osc2 = null;
+    if (activeBtn) activeBtn.classList.remove('active');
+    document.getElementById('led').classList.remove('on');
+    document.getElementById('dispNote').textContent = 'READY';
+    document.getElementById('dispNote').classList.remove('active');
+    document.getElementById('dispFreq').textContent = 'SELECT A STRING OR 440Hz';
+  }
+
+  function playTone(freq, label, btn) {
+    const isSame = (activeBtn === btn);
+    stopTone();
+    if (isSame) { activeBtn = null; return; }
+
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+
+    masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+    // 音叉を叩いたような柔らかい立ち上がり
+    masterGain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 0.04);
+    masterGain.connect(ctx.destination);
+
+    // 基音（サイン波）
+    osc1 = ctx.createOscillator();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, ctx.currentTime);
+
+    // 倍音（1オクターブ上を薄く混ぜてスマホの小型スピーカーでも低音を聞き取りやすくする）
+    osc2 = ctx.createOscillator();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, ctx.currentTime);
+    const overtoneGain = ctx.createGain();
+    overtoneGain.gain.value = freq < 150 ? 0.28 : 0.1; // 低音弦ほど倍音を少し強める
+
+    osc1.connect(masterGain);
+    osc2.connect(overtoneGain);
+    overtoneGain.connect(masterGain);
+
+    osc1.start();
+    osc2.start();
+
+    btn.classList.add('active');
+    activeBtn = btn;
+    document.getElementById('led').classList.add('on');
+    document.getElementById('dispNote').textContent = label;
+    document.getElementById('dispNote').classList.add('active');
+    document.getElementById('dispFreq').textContent = `${freq.toFixed(2)} Hz`;
+  }
+</script>
+</body>
+</html>
