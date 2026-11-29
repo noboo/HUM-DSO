@@ -1,261 +1,311 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="std">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRO TUNING FORK</title>
-<style>
-  :root {
-    --bg: #0d0f12;
-    --panel: #181c22;
-    --border: #2a303c;
-    --accent: #ff3b30;
-    --sub-accent: #00a8ff;
-    --text: #f0f2f5;
-    --muted: #7f8899;
-  }
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 16px;
-  }
-  .chassis {
-    width: 100%;
-    max-width: 400px;
-    background: linear-gradient(145deg, #1d222a, #13161b);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 24px 20px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.08);
-  }
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-  }
-  .title { font-size: 13px; letter-spacing: 2px; font-weight: 700; color: var(--muted); }
-  .led {
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #333;
-    transition: 0.2s;
-  }
-  .led.on {
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-  }
-
-  /* 液晶ディスプレイ風モニター */
-  .display {
-    background: #080a0c;
-    border: 1px solid #222832;
-    border-radius: 12px;
-    padding: 16px;
-    text-align: center;
-    margin-bottom: 20px;
-    box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);
-  }
-  .disp-note {
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: var(--muted);
-    transition: 0.2s;
-  }
-  .disp-note.active { color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.4); }
-  .disp-freq {
-    font-family: monospace;
-    font-size: 14px;
-    color: var(--sub-accent);
-    margin-top: 4px;
-  }
-
-  /* 基準音（音叉）エリア */
-  .fork-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 24px;
-  }
-
-  /* ギターヘッド風 6弦ペグ配列（左:6,5,4 / 右:1,2,3） */
-  .headstock {
-    display: grid;
-    grid-template-columns: 1fr 24px 1fr;
-    gap: 10px;
-    align-items: center;
-  }
-  .peg-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .neck-bar {
-    height: 100%;
-    background: linear-gradient(90deg, #111, #252a34, #111);
-    border-radius: 6px;
-    border: 1px solid #2a303c;
-  }
-
-  /* ボタンデザイン */
-  .btn {
-    background: linear-gradient(180deg, #262c36, #1b2028);
-    border: 1px solid #353d4b;
-    border-radius: 12px;
-    padding: 14px 10px;
-    color: var(--text);
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
-    transition: all 0.12s ease;
-  }
-  .btn:active { transform: translateY(2px); }
-  .btn .note { font-size: 20px; font-weight: 800; }
-  .btn .sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: monospace; }
-
-  .btn.active {
-    background: linear-gradient(180deg, #3a1818, #240e0e);
-    border-color: var(--accent);
-    box-shadow: 0 0 18px rgba(255, 59, 48, 0.35), inset 0 0 8px rgba(255, 59, 48, 0.3);
-  }
-  .btn.active .note { color: #ff6b63; }
-  .btn.active .sub { color: #ffaaa5; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RIG-OS // MK.II — Guitar Repair & Diagnostic Workbench</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-tag">RIG-OS // MK.II</span>
+        <span class="brand-sub">WORKBENCH DIAGNOSTIC SUITE</span>
+      </div>
 
-<div class="chassis">
-  <div class="header">
-    <div class="title">REFERENCE TUNER</div>
-    <div class="led" id="led"></div>
+      <nav class="mode-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="octave" role="tab">01. OCTAVE / SADDLE</button>
+        <button class="tab-btn" data-tab="noise" role="tab">02. NOISE / POT</button>
+        <button class="tab-btn" data-tab="fret" role="tab">03. FRET / CHOKE</button>
+      </nav>
+
+      <div class="topbar-controls">
+        <button id="btn-audio" class="ctrl-btn" title="オーディオI/Fまたはマイク入力に切替">
+          <span class="dot" id="audio-dot"></span>
+          <span id="audio-label">DEMO SIM</span>
+        </button>
+
+        <div class="theme-switch" title="配色切替（STD: クラシック計器 / CUD: 色覚サポート・ノーグリーン）">
+          <button class="theme-btn active" data-theme-set="std">STD</button>
+          <button class="theme-btn" data-theme-set="cud">CUD</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN INSTRUMENT AREA -->
+    <main class="main-panel">
+      <!-- ================= TAB 1: OCTAVE / SADDLE ================= -->
+      <section id="tab-octave" class="panel-section active">
+        <div class="control-strip">
+          <div class="ctrl-group">
+            <span class="lbl">STRING</span>
+            <div class="btn-group" id="string-selector">
+              <button class="mini-btn active" data-str="6" data-freq="82.41">6E</button>
+              <button class="mini-btn" data-str="5" data-freq="110.00">5A</button>
+              <button class="mini-btn" data-str="4" data-freq="146.83">4D</button>
+              <button class="mini-btn" data-str="3" data-freq="196.00">3G</button>
+              <button class="mini-btn" data-str="2" data-freq="246.94">2B</button>
+              <button class="mini-btn" data-str="1" data-freq="329.63">1E</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="lbl">SCALE (mm)</span>
+            <div class="btn-group" id="scale-selector">
+              <button class="mini-btn active" data-scale="648">648</button>
+              <button class="mini-btn" data-scale="628">628</button>
+              <button class="mini-btn" data-scale="635">635</button>
+            </div>
+            <input type="number" id="custom-scale" class="num-input" value="648" min="500" max="900" step="0.5" title="カスタムスケール(mm)" />
+          </div>
+
+          <div class="ctrl-group">
+            <span class="lbl">SCREW</span>
+            <select id="screw-pitch" class="sel-input">
+              <option value="0.5">M3 (0.5mm)</option>
+              <option value="0.635">Inch #4-40 (0.635mm)</option>
+            </select>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="lbl">BRIDGE</span>
+            <select id="bridge-type" class="sel-input">
+              <option value="std">独立サドル (Strat/Modern)</option>
+              <option value="tom">TOM (Gibson系)</option>
+              <option value="tele">3way (Telecaster)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- WIDE RACK METER -->
+        <div class="rack-meter-box">
+          <div class="meter-header">
+            <div class="pitch-readout">
+              <span class="note-badge" id="oct-note">E2</span>
+              <span class="freq-val" id="oct-freq">82.41 Hz</span>
+            </div>
+            <div class="cent-readout" id="oct-cent-display">+0.0 cent</div>
+            <div class="status-pill ok" id="oct-status">◆ LOCKED</div>
+          </div>
+
+          <div class="rack-bar-wrap">
+            <div class="rack-ticks">
+              <span>-50c</span><span>-25c</span><span>-10c</span><span class="center-tick">0</span><span>+10c</span><span>+25c</span><span>+50c</span>
+            </div>
+            <div class="rack-bar" id="rack-bar">
+              <!-- 41 LED segments generated by JS -->
+            </div>
+          </div>
+
+          <!-- DEMO SLIDER (hidden when Audio I/F active) -->
+          <div class="demo-bar" id="oct-demo-bar">
+            <span class="demo-tag">SIM</span>
+            <label for="sim-cent">12F実音のズレをシミュレート:</label>
+            <input type="range" id="sim-cent" min="-30" max="30" step="0.5" value="8.5" />
+            <button class="mini-btn" id="sim-cent-zero">0c (ジャスト)</button>
+          </div>
+        </div>
+
+        <!-- SADDLE CALCULATION & VECTOR DIAGRAM -->
+        <div class="saddle-grid">
+          <div class="saddle-result-card">
+            <div class="card-lbl">SADDLE ADJUSTMENT TARGET</div>
+            <div class="saddle-big-val" id="saddle-mm-text">後ろへ（テール側） +3.19 mm</div>
+            <div class="saddle-sub-row">
+              <span id="saddle-turns-text">ビス回転目安: 約 6.4 回転（締める / 時計回り）</span>
+              <span class="tom-alert hidden" id="tom-alert">▲ TOM可動域注意：限界ならサドル前後反転を推奨</span>
+            </div>
+          </div>
+
+          <div class="saddle-vector-card">
+            <div class="card-lbl">DIRECTION VECTOR (NECK ◀ ── ▶ TAIL)</div>
+            <svg id="saddle-svg" viewBox="0 0 360 90" class="vector-svg">
+              <line x1="20" y1="45" x2="340" y2="45" class="svg-grid-line" />
+              <line x1="180" y1="15" x2="180" y2="75" class="svg-center-line" />
+              <text x="16" y="22" class="svg-lbl">◀ NECK (短く / 音を高く)</text>
+              <text x="208" y="22" class="svg-lbl">TAIL (長く / 音を低く) ▶</text>
+              <!-- Current saddle -->
+              <rect x="172" y="32" width="16" height="26" class="svg-saddle-base" />
+              <!-- Target vector arrow -->
+              <line id="vec-arrow-line" x1="180" y1="45" x2="240" y2="45" class="svg-arrow" />
+              <polygon id="vec-arrow-head" points="240,45 230,39 230,51" class="svg-arrow-head" />
+              <rect id="vec-target-box" x="232" y="34" width="14" height="22" class="svg-saddle-target" />
+            </svg>
+          </div>
+
+          <div class="action-col">
+            <button class="primary-btn" id="btn-log-octave">この弦の結果を記録</button>
+            <div class="hint-text">※ 12Fハーモニクスを0cに合わせた後、12F実音を弾いて計測</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: NOISE / POT ================= -->
+      <section id="tab-noise" class="panel-section">
+        <div class="control-strip">
+          <div class="ctrl-group">
+            <span class="lbl">TARGET</span>
+            <select id="pot-target" class="sel-input">
+              <option value="Master Vol">Master Volume</option>
+              <option value="Front Vol">Front Volume</option>
+              <option value="Rear Vol">Rear Volume</option>
+              <option value="Master Tone">Master Tone</option>
+              <option value="Ground / Shield">弦アース・シールド診断</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <span class="lbl">NOISE FLOOR</span>
+            <span class="val-chip" id="noise-db-val">-62.4 dB</span>
+          </div>
+          <div class="ctrl-group">
+            <span class="lbl">GROUND DROP</span>
+            <span class="val-chip" id="ground-drop-val">未計測</span>
+          </div>
+          <div class="ctrl-group">
+            <span class="lbl">SCRATCH SPIKES</span>
+            <span class="val-chip" id="spike-count-val">0 件</span>
+          </div>
+          <div class="ctrl-group right-push">
+            <button class="mini-btn" id="btn-ground-ref">手を離した基準を取得</button>
+            <button class="mini-btn" id="btn-noise-reset">グラフ消去</button>
+          </div>
+        </div>
+
+        <div class="scope-box">
+          <div class="scope-header">
+            <span>REAL-TIME NOISE &amp; SCRATCH TIMELINE (dB)</span>
+            <span class="status-pill ok" id="noise-status">◆ CLEAN</span>
+          </div>
+          <canvas id="noise-canvas" width="1100" height="200"></canvas>
+
+          <div class="demo-bar" id="noise-demo-bar">
+            <span class="demo-tag">SIM</span>
+            <button class="mini-btn" id="sim-touch-btn">弦タッチ (アース確認: OFF)</button>
+            <button class="mini-btn warn-btn" id="sim-spike-btn">ポットガリ発生テスト (SPIKE)</button>
+            <label for="sim-pot-pos">ノブ位置 (0-10):</label>
+            <input type="range" id="sim-pot-pos" min="0" max="10" step="0.5" value="7" />
+            <span id="sim-pot-pos-val">7.0</span>
+          </div>
+        </div>
+
+        <div class="pot-tracker-row">
+          <div class="pot-taper-box">
+            <div class="card-lbl">POT TAPER &amp; SCRATCH MAP (0 ── 10)</div>
+            <div class="pot-scale" id="pot-scale">
+              <!-- 0..10 ticks + spike markers -->
+            </div>
+          </div>
+          <div class="action-col">
+            <button class="primary-btn" id="btn-log-noise">電装・ノイズ診断を記録</button>
+            <div class="hint-text">※ ノブを0→10へゆっくり回すとガリ位置が赤(✕)で記録されます</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: FRET / CHOKE ================= -->
+      <section id="tab-fret" class="panel-section">
+        <div class="control-strip">
+          <div class="ctrl-group">
+            <span class="lbl">SELECTED POSITION</span>
+            <span class="val-chip" id="fret-pos-val">1弦 15F</span>
+          </div>
+          <div class="ctrl-group">
+            <span class="lbl">BUZZ RATIO</span>
+            <span class="val-chip" id="buzz-ratio-val">4.2 %</span>
+          </div>
+          <div class="ctrl-group">
+            <span class="lbl">SUSTAIN</span>
+            <span class="val-chip" id="sustain-val">NORMAL</span>
+          </div>
+          <div class="ctrl-group right-push">
+            <button class="mini-btn" id="btn-mark-ok">◆ OK</button>
+            <button class="mini-btn" id="btn-mark-buzz">▲ BUZZ</button>
+            <button class="mini-btn" id="btn-mark-choke">✕ CHOKE</button>
+            <button class="mini-btn" id="btn-fret-clear">指板リセット</button>
+          </div>
+        </div>
+
+        <div class="fretboard-wrap">
+          <div class="scope-header">
+            <span>24-FRET WIREFRAME DIAGNOSTIC MATRIX (クリックでポジション選択)</span>
+            <span class="status-pill ok" id="fret-status">◆ NORMAL</span>
+          </div>
+          <div id="fretboard-grid" class="fretboard-grid">
+            <!-- 6 strings x 25 frets (0..24) generated by JS -->
+          </div>
+
+          <div class="demo-bar" id="fret-demo-bar">
+            <span class="demo-tag">SIM</span>
+            <button class="mini-btn" id="sim-buzz-btn">ビビり検知テスト (▲ BUZZ)</button>
+            <button class="mini-btn warn-btn" id="sim-choke-btn">チョーキング音詰まりテスト (✕ CHOKE)</button>
+          </div>
+        </div>
+
+        <div class="fret-footer-row">
+          <div class="fret-legend">
+            <span class="legend-item ok">◆ OK (正常)</span>
+            <span class="legend-item warn">▲ BUZZ (微細ビビり・フレット浮き疑い)</span>
+            <span class="legend-item fail">✕ CHOKE (チョーキング音詰まり・ハイ起き)</span>
+          </div>
+          <button class="primary-btn" id="btn-log-fret">選択フレット異常をログへ記録</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM WORKBENCH: LOG & REPAIR PRESCRIPTION -->
+    <section class="bottom-deck">
+      <div class="log-panel">
+        <div class="deck-header">
+          <span>INSPECTION LOG (ブラウザ自動保存)</span>
+          <div class="deck-actions">
+            <input type="text" id="guitar-model" class="model-input" placeholder="機種 / シリアル (例: Fender ST62 #A0123)" />
+            <button class="mini-btn" id="btn-clear-log">全消去</button>
+          </div>
+        </div>
+        <div class="log-table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>MODULE</th>
+                <th>TARGET</th>
+                <th>RESULT</th>
+                <th>STATUS</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rx-panel">
+        <div class="deck-header">
+          <span>REPAIR PRESCRIPTION (リペア処方箋)</span>
+        </div>
+        <div class="rx-body" id="rx-body">
+          <p class="rx-placeholder">左のログ行をクリックすると、症状に応じたリペア・調整のチェックポイントが表示されます。</p>
+        </div>
+        <div class="rx-footer">
+          <button class="print-btn" id="btn-print-report">A4 診断シート印刷 / PDF出力</button>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div class="display">
-    <div class="disp-note" id="dispNote">READY</div>
-    <div class="disp-freq" id="dispFreq">SELECT A STRING OR 440Hz</div>
-  </div>
-
-  <!-- 基準音叉 -->
-  <div class="fork-row">
-    <button class="btn" onclick="playTone(440, 'A4 (440)', this)">
-      <span class="note">A 440Hz</span>
-      <span class="sub">STANDARD</span>
-    </button>
-    <button class="btn" onclick="playTone(442, 'A4 (442)', this)">
-      <span class="note">A 442Hz</span>
-      <span class="sub">CONCERT</span>
-    </button>
-  </div>
-
-  <!-- ギターヘッド配列（左から4,5,6弦 / 右は1,2,3弦） -->
-  <div class="headstock">
-    <div class="peg-col">
-      <button class="btn" onclick="playTone(146.83, '4弦 D3', this)">
-        <span class="note">4D</span>
-        <span class="sub">146.8 Hz</span>
-      </button>
-      <button class="btn" onclick="playTone(110.00, '5弦 A2', this)">
-        <span class="note">5A</span>
-        <span class="sub">110.0 Hz</span>
-      </button>
-      <button class="btn" onclick="playTone(82.41, '6弦 E2', this)">
-        <span class="note">6E</span>
-        <span class="sub">82.4 Hz</span>
-      </button>
+  <!-- PRINT-ONLY A4 CERTIFICATE HEADER -->
+  <div class="print-header">
+    <h1>GUITAR DIAGNOSTIC REPORT // RIG-OS MK.II</h1>
+    <div class="print-meta">
+      <span id="print-model">MODEL: 未入力</span>
+      <span id="print-date">DATE: ----</span>
     </div>
-
-    <div class="neck-bar"></div>
-
-    <div class="peg-col">
-      <button class="btn" onclick="playTone(196.00, '3弦 G3', this)">
-        <span class="note">3G</span>
-        <span class="sub">196.0 Hz</span>
-      </button>
-      <button class="btn" onclick="playTone(246.94, '2弦 B3', this)">
-        <span class="note">2B</span>
-        <span class="sub">246.9 Hz</span>
-      </button>
-      <button class="btn" onclick="playTone(329.63, '1弦 E4', this)">
-        <span class="note">1E</span>
-        <span class="sub">329.6 Hz</span>
-      </button>
-    </div>
   </div>
-</div>
 
-<script>
-  let ctx, masterGain, osc1, osc2, activeBtn = null;
-
-  function stopTone() {
-    if (masterGain && ctx) {
-      // 0.08秒かけて滑らかにフェードアウト（ブツッというノイズ防止）
-      masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
-      const oldOsc1 = osc1, oldOsc2 = osc2;
-      setTimeout(() => {
-        try { oldOsc1.stop(); oldOsc1.disconnect(); } catch(e){}
-        try { oldOsc2.stop(); oldOsc2.disconnect(); } catch(e){}
-      }, 100);
-    }
-    osc1 = osc2 = null;
-    if (activeBtn) activeBtn.classList.remove('active');
-    document.getElementById('led').classList.remove('on');
-    document.getElementById('dispNote').textContent = 'READY';
-    document.getElementById('dispNote').classList.remove('active');
-    document.getElementById('dispFreq').textContent = 'SELECT A STRING OR 440Hz';
-  }
-
-  function playTone(freq, label, btn) {
-    const isSame = (activeBtn === btn);
-    stopTone();
-    if (isSame) { activeBtn = null; return; }
-
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
-
-    masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
-    // 音叉を叩いたような柔らかい立ち上がり
-    masterGain.gain.exponentialRampToValueAtTime(0.45, ctx.currentTime + 0.04);
-    masterGain.connect(ctx.destination);
-
-    // 基音（サイン波）
-    osc1 = ctx.createOscillator();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(freq, ctx.currentTime);
-
-    // 倍音（1オクターブ上を薄く混ぜてスマホの小型スピーカーでも低音を聞き取りやすくする）
-    osc2 = ctx.createOscillator();
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2, ctx.currentTime);
-    const overtoneGain = ctx.createGain();
-    overtoneGain.gain.value = freq < 150 ? 0.28 : 0.1; // 低音弦ほど倍音を少し強める
-
-    osc1.connect(masterGain);
-    osc2.connect(overtoneGain);
-    overtoneGain.connect(masterGain);
-
-    osc1.start();
-    osc2.start();
-
-    btn.classList.add('active');
-    activeBtn = btn;
-    document.getElementById('led').classList.add('on');
-    document.getElementById('dispNote').textContent = label;
-    document.getElementById('dispNote').classList.add('active');
-    document.getElementById('dispFreq').textContent = `${freq.toFixed(2)} Hz`;
-  }
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
